@@ -14,14 +14,14 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "DekLine",
+  title: "DekLineApp",
   description: "Suivi de statistiques de dek hockey",
   manifest: "/manifest.json",
   themeColor: "#132f38",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "DekLine",
+    title: "DekLineApp",
   },
 };
 

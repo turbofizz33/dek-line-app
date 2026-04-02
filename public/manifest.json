@@ -1,6 +1,6 @@
 {
-  "name": "DekLine — Stats Dek Hockey",
-  "short_name": "DekLine",
+  "name": "DekLineApp — Stats Dek Hockey",
+  "short_name": "DekLineApp",
   "description": "Suivi de statistiques de dek hockey en temps réel",
   "start_url": "/",
   "display": "standalone",
