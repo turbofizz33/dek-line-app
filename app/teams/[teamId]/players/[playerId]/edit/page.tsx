@@ -42,6 +42,9 @@ export default function EditPlayerPage() {
       initialValues={{
         name: player.name,
         number: String(player.number),
+        color: player.color,
+        player_role: player.player_role,
+        is_substitute: player.is_substitute,
       }}
       onSubmit={async values => {
         await updatePlayer(playerId, values)

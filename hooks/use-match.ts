@@ -196,6 +196,7 @@ export function useMatch(teamId: string) {
     loading,
     startMatch,
     toggleOnIce,
+    setOnIce,
     recordGoalFor,
     recordAssist,
     recordGoalAgainst,

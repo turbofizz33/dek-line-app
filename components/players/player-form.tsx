@@ -5,9 +5,20 @@ import { useRouter } from 'next/navigation'
 import { AppHeader } from '@/components/layout/app-header'
 import type { Player, Team } from '@/lib/types'
 
+const PLAYER_COLORS = [
+  '#2a7b88',
+  '#2563eb',
+  '#16a34a',
+  '#ea580c',
+  '#dc2626',
+  '#9333ea',
+  '#ca8a04',
+  '#64748b',
+]
+
 interface PlayerFormProps {
   team: Team
-  initialValues?: { name: string; number: string }
+  initialValues?: { name: string; number: string; color?: string; player_role?: 'A' | 'D'; is_substitute?: boolean }
   onSubmit: (values: Omit<Player, 'id' | 'created_at'>) => Promise<void>
   mode: 'add' | 'edit'
 }
@@ -20,6 +31,9 @@ export function PlayerForm({ team, initialValues, onSubmit, mode }: PlayerFormPr
 
   const [name, setName] = useState(initialValues?.name ?? '')
   const [number, setNumber] = useState(initialValues?.number ?? '')
+  const [color, setColor] = useState(initialValues?.color ?? '#2a7b88')
+  const [playerRole, setPlayerRole] = useState<'A' | 'D'>(initialValues?.player_role ?? 'A')
+  const [isSubstitute, setIsSubstitute] = useState(initialValues?.is_substitute ?? false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -34,6 +48,11 @@ export function PlayerForm({ team, initialValues, onSubmit, mode }: PlayerFormPr
         team_id: team.id,
         name: name.trim(),
         number: num,
+        color,
+        player_role: playerRole,
+        is_substitute: isSubstitute,
+        trio_number: null,
+        trio_position: 0,
       })
     } catch (e) {
       const msg = e instanceof Error ? e.message : (e as { message?: string })?.message
@@ -67,14 +86,7 @@ export function PlayerForm({ team, initialValues, onSubmit, mode }: PlayerFormPr
   }
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: `linear-gradient(170deg, ${P} 0%, #070d10 100%)`,
-        color: '#e0f0f3',
-        fontFamily: 'var(--font-barlow-condensed)',
-      }}
-    >
+    <div style={{ minHeight: '100vh', background: `linear-gradient(170deg, ${P} 0%, #070d10 100%)`, color: '#e0f0f3', fontFamily: 'var(--font-barlow-condensed)' }}>
       <AppHeader
         title={mode === 'add' ? 'Ajouter un joueur' : 'Modifier le joueur'}
         backHref={`/teams/${team.id}`}
@@ -97,7 +109,7 @@ export function PlayerForm({ team, initialValues, onSubmit, mode }: PlayerFormPr
         </div>
 
         {/* Numéro */}
-        <div style={{ marginBottom: 28 }}>
+        <div style={{ marginBottom: 20 }}>
           <label style={labelStyle}>Numéro</label>
           <input
             style={inputStyle}
@@ -109,6 +121,95 @@ export function PlayerForm({ team, initialValues, onSubmit, mode }: PlayerFormPr
             value={number}
             onChange={e => setNumber(e.target.value)}
           />
+        </div>
+
+        {/* Couleur */}
+        <div style={{ marginBottom: 20 }}>
+          <label style={labelStyle}>Couleur</label>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {PLAYER_COLORS.map(c => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setColor(c)}
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 10,
+                  background: c,
+                  border: 'none',
+                  cursor: 'pointer',
+                  outline: color === c ? '3px solid #fff' : '3px solid transparent',
+                  outlineOffset: 2,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Statut */}
+        <div style={{ marginBottom: 20 }}>
+          <label style={labelStyle}>Statut</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => setIsSubstitute(false)}
+              style={{
+                flex: 1, padding: '12px', borderRadius: 12, border: 'none',
+                background: !isSubstitute ? `linear-gradient(135deg, ${S}, ${S}bb)` : `${P}88`,
+                color: '#fff', fontWeight: 800, fontSize: 15, cursor: 'pointer',
+                fontFamily: 'var(--font-barlow-condensed)', fontStyle: 'italic',
+                boxShadow: !isSubstitute ? `0 2px 10px ${S}44` : 'none',
+              }}
+            >
+              Permanent
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsSubstitute(true)}
+              style={{
+                flex: 1, padding: '12px', borderRadius: 12, border: `1.5px dashed ${S}55`,
+                background: isSubstitute ? `linear-gradient(135deg, ${S}, ${S}bb)` : 'none',
+                color: isSubstitute ? '#fff' : `${S}88`, fontWeight: 800, fontSize: 15, cursor: 'pointer',
+                fontFamily: 'var(--font-barlow-condensed)', fontStyle: 'italic',
+                boxShadow: isSubstitute ? `0 2px 10px ${S}44` : 'none',
+              }}
+            >
+              Remplaçant
+            </button>
+          </div>
+        </div>
+
+        {/* Position A/D */}
+        <div style={{ marginBottom: 28 }}>
+          <label style={labelStyle}>Position</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {(['A', 'D'] as const).map(role => (
+              <button
+                key={role}
+                type="button"
+                onClick={() => setPlayerRole(role)}
+                style={{
+                  flex: 1,
+                  padding: '12px',
+                  borderRadius: 12,
+                  border: 'none',
+                  background: playerRole === role
+                    ? `linear-gradient(135deg, ${S}, ${S}bb)`
+                    : `${P}88`,
+                  color: '#fff',
+                  fontWeight: 800,
+                  fontSize: 15,
+                  cursor: 'pointer',
+                  fontFamily: 'var(--font-barlow-condensed)',
+                  fontStyle: 'italic',
+                  boxShadow: playerRole === role ? `0 2px 10px ${S}44` : 'none',
+                }}
+              >
+                {role === 'A' ? 'Attaquant' : 'Défenseur'}
+              </button>
+            ))}
+          </div>
         </div>
 
         {error && (

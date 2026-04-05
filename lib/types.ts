@@ -16,6 +16,11 @@ export interface Player {
   team_id: string;
   name: string;
   number: number;
+  trio_number: number | null;
+  trio_position: number;
+  color: string;
+  player_role: 'A' | 'D';
+  is_substitute: boolean;
   created_at: string;
 }
 
@@ -26,10 +31,24 @@ export interface Match {
   team_id: string;
   opponent: string;
   date: string;
+  end_date: string | null;
   score_us: number;
   score_them: number;
   status: MatchStatus;
+  location: string | null;
+  notes: string | null;
+  source: string;
+  ical_uid: string | null;
   created_at: string;
+}
+
+export interface ICalEvent {
+  uid: string;
+  summary: string;
+  dtstart: string;  // ISO
+  dtend: string | null;
+  location: string;
+  description: string;
 }
 
 export type EventType = "goal" | "assist" | "opponent_goal" | "penalty";
@@ -41,6 +60,16 @@ export interface MatchEvent {
   player_id: string | null;
   penalty_minutes: number | null;
   on_ice_player_ids: string[];
+  created_at: string;
+}
+
+export interface MatchLineup {
+  id: string;
+  match_id: string;
+  player_id: string;
+  status: 'on_ice' | 'bench';
+  player_role: 'A' | 'D';
+  sort_order: number;
   created_at: string;
 }
 
@@ -72,7 +101,7 @@ export interface Database {
       };
       matches: {
         Row: Match;
-        Insert: Omit<Match, "id" | "created_at">;
+        Insert: Omit<Match, "id" | "created_at"> & { end_date?: string | null; location?: string | null; notes?: string | null; source?: string };
         Update: Partial<Omit<Match, "id" | "created_at">>;
         Relationships: [];
       };

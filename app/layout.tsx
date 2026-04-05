@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -13,11 +13,14 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#132f38",
+};
+
 export const metadata: Metadata = {
   title: "DekLineApp",
   description: "Suivi de statistiques de dek hockey",
   manifest: "/manifest.json",
-  themeColor: "#132f38",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",

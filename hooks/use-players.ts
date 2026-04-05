@@ -17,6 +17,8 @@ export function usePlayers(teamId: string) {
       .from('players')
       .select('*')
       .eq('team_id', teamId)
+      .order('trio_number', { ascending: true, nullsFirst: false })
+      .order('trio_position', { ascending: true })
       .order('number', { ascending: true })
 
     if (error) setError(error.message)
@@ -60,5 +62,85 @@ export function usePlayers(teamId: string) {
     setPlayers(prev => prev.filter(p => p.id !== id))
   }
 
-  return { players, loading, error, addPlayer, updatePlayer, deletePlayer, refetch }
+  async function assignToTrio(playerId: string, trioNumber: number, position: number) {
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('players')
+      .update({ trio_number: trioNumber, trio_position: position } as never)
+      .eq('id', playerId)
+      .select()
+      .single()
+    if (error) throw new Error(error.message)
+    const player = data as Player
+    setPlayers(prev => prev.map(p => p.id === playerId ? player : p))
+  }
+
+  async function removeFromTrio(playerId: string) {
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('players')
+      .update({ trio_number: null, trio_position: 0 } as never)
+      .eq('id', playerId)
+      .select()
+      .single()
+    if (error) throw new Error(error.message)
+    const player = data as Player
+    setPlayers(prev => prev.map(p => p.id === playerId ? player : p))
+  }
+
+  async function updatePlayerColor(playerId: string, color: string) {
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('players')
+      .update({ color } as never)
+      .eq('id', playerId)
+      .select()
+      .single()
+    if (error) throw new Error(error.message)
+    const player = data as Player
+    setPlayers(prev => prev.map(p => p.id === playerId ? player : p))
+  }
+
+  async function updatePlayerRole(playerId: string, role: 'A' | 'D') {
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('players')
+      .update({ player_role: role } as never)
+      .eq('id', playerId)
+      .select()
+      .single()
+    if (error) throw new Error(error.message)
+    const player = data as Player
+    setPlayers(prev => prev.map(p => p.id === playerId ? player : p))
+  }
+
+  async function toggleSubstitute(playerId: string, isSubstitute: boolean) {
+    const supabase = createClient()
+    const { data, error } = await supabase
+      .from('players')
+      .update({ is_substitute: isSubstitute } as never)
+      .eq('id', playerId)
+      .select()
+      .single()
+    if (error) throw new Error(error.message)
+    const player = data as Player
+    setPlayers(prev => prev.map(p => p.id === playerId ? player : p))
+  }
+
+  async function applyColorToTrio(trioNumber: number, teamId: string, color: string) {
+    const supabase = createClient()
+    const { error } = await supabase
+      .from('players')
+      .update({ color } as never)
+      .eq('team_id', teamId)
+      .eq('trio_number', trioNumber)
+    if (error) throw new Error(error.message)
+    setPlayers(prev => prev.map(p => p.trio_number === trioNumber ? { ...p, color } : p))
+  }
+
+  return {
+    players, loading, error,
+    addPlayer, updatePlayer, deletePlayer, refetch,
+    assignToTrio, removeFromTrio, updatePlayerColor, updatePlayerRole, applyColorToTrio, toggleSubstitute,
+  }
 }
