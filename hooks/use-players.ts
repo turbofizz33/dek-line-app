@@ -101,7 +101,7 @@ export function usePlayers(teamId: string) {
     setPlayers(prev => prev.map(p => p.id === playerId ? player : p))
   }
 
-  async function updatePlayerRole(playerId: string, role: 'A' | 'D') {
+  async function updatePlayerRole(playerId: string, role: 'A' | 'D' | 'G') {
     const supabase = createClient()
     const { data, error } = await supabase
       .from('players')

@@ -19,7 +19,7 @@ export interface Player {
   trio_number: number | null;
   trio_position: number;
   color: string;
-  player_role: 'A' | 'D';
+  player_role: 'A' | 'D' | 'G';
   is_substitute: boolean;
   created_at: string;
 }
@@ -68,7 +68,7 @@ export interface MatchLineup {
   match_id: string;
   player_id: string;
   status: 'on_ice' | 'bench';
-  player_role: 'A' | 'D';
+  player_role: 'A' | 'D' | 'G';
   sort_order: number;
   created_at: string;
 }

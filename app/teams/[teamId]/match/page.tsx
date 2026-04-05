@@ -22,8 +22,8 @@ function getContrastTextColor(bgHex: string): 'white' | 'black' {
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface PlayerConfig { included: boolean; role: 'A' | 'D' }
-interface ActivePlayer { player: Player; status: 'on_ice' | 'bench'; player_role: 'A' | 'D' }
+interface PlayerConfig { included: boolean; role: 'A' | 'D' | 'G' }
+interface ActivePlayer { player: Player; status: 'on_ice' | 'bench'; player_role: 'A' | 'D' | 'G' }
 
 // ─── Player row ───────────────────────────────────────────────────────────────
 
@@ -89,6 +89,12 @@ export default function MatchPage() {
   const [activeLineup, setActiveLineup] = useState<ActivePlayer[]>([])
   const [lineupLoaded, setLineupLoaded] = useState(false)
 
+  // Source de vérité unique : met à jour activeLineup ET onIce ensemble
+  function applyLineup(lineup: ActivePlayer[]) {
+    setActiveLineup(lineup)
+    setOnIce(lineup.filter(e => e.status === 'on_ice').map(e => e.player.id))
+  }
+
   const [opponent, setOpponent] = useState('')
   const [starting, setStarting] = useState(false)
   const [penaltyStep, setPenaltyStep] = useState<'closed' | 'choose' | string>('closed')
@@ -98,6 +104,13 @@ export default function MatchPage() {
   const P = team?.primary_color ?? '#132f38'
   const S = team?.secondary_color ?? '#2a7b88'
   const A = team?.accent_color ?? '#7ecfd6'
+
+  // Reset du lineup quand le match change (navigation away/back ou nouveau match)
+  useEffect(() => {
+    setLineupLoaded(false)
+    setActiveLineup([])
+    setOnIce([])
+  }, [match?.id, setOnIce])
 
   // Init pre-match lineup depuis les joueurs
   useEffect(() => {
@@ -126,20 +139,19 @@ export default function MatchPage() {
             const lineup: ActivePlayer[] = data.map(row => ({
               player: row.player as Player,
               status: row.status as 'on_ice' | 'bench',
-              player_role: row.player_role as 'A' | 'D',
+              player_role: row.player_role as 'A' | 'D' | 'G',
             }))
-            setActiveLineup(lineup)
-            setOnIce(lineup.filter(e => e.status === 'on_ice').map(e => e.player.id))
+            applyLineup(lineup)
           } else {
-            // Fallback : no lineup
-            setActiveLineup([...players].sort((a, b) => a.number - b.number).map(p => ({
-              player: p, status: 'bench' as const, player_role: (p.player_role || 'A') as 'A' | 'D',
+            // Fallback : pas de lineup — tous au banc
+            applyLineup([...players].sort((a, b) => a.number - b.number).map(p => ({
+              player: p, status: 'bench' as const, player_role: (p.player_role || 'A') as 'A' | 'D' | 'G',
             })))
           }
           setLineupLoaded(true)
         })
     }
-  }, [match?.id, match?.status, lineupLoaded, setOnIce, players])
+  }, [match?.id, match?.status, lineupLoaded, players]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const permanents = players.filter(p => !p.is_substitute)
   const substitutes = players.filter(p => p.is_substitute)
@@ -153,7 +165,8 @@ export default function MatchPage() {
   }
 
   function toggleConfigRole(id: string) {
-    setLineupConfig(prev => ({ ...prev, [id]: { ...prev[id], role: prev[id]?.role === 'A' ? 'D' : 'A' } }))
+    const cycle: Record<'A' | 'D' | 'G', 'A' | 'D' | 'G'> = { A: 'D', D: 'G', G: 'A' }
+    setLineupConfig(prev => ({ ...prev, [id]: { ...prev[id], role: cycle[prev[id]?.role ?? 'A'] } }))
   }
 
   async function handleMoveToBench(playerId: string) {
@@ -378,7 +391,7 @@ export default function MatchPage() {
                 key={e.player.id} entry={e}
                 onGoal={() => recordGoalFor(e.player.id)}
                 onAssist={() => recordAssist(e.player.id)}
-                onToIce={onIcePlayers.length < 4 ? () => handleMoveToIce(e.player.id) : undefined}
+                onToIce={onIcePlayers.length < 4 && e.player_role !== 'G' ? () => handleMoveToIce(e.player.id) : undefined}
               />
             ))}
             {benchPlayers.length === 0 && (

@@ -18,7 +18,7 @@ const PLAYER_COLORS = [
 
 interface PlayerFormProps {
   team: Team
-  initialValues?: { name: string; number: string; color?: string; player_role?: 'A' | 'D'; is_substitute?: boolean }
+  initialValues?: { name: string; number: string; color?: string; player_role?: 'A' | 'D' | 'G'; is_substitute?: boolean }
   onSubmit: (values: Omit<Player, 'id' | 'created_at'>) => Promise<void>
   mode: 'add' | 'edit'
 }
@@ -32,7 +32,7 @@ export function PlayerForm({ team, initialValues, onSubmit, mode }: PlayerFormPr
   const [name, setName] = useState(initialValues?.name ?? '')
   const [number, setNumber] = useState(initialValues?.number ?? '')
   const [color, setColor] = useState(initialValues?.color ?? '#2a7b88')
-  const [playerRole, setPlayerRole] = useState<'A' | 'D'>(initialValues?.player_role ?? 'A')
+  const [playerRole, setPlayerRole] = useState<'A' | 'D' | 'G'>(initialValues?.player_role ?? 'A')
   const [isSubstitute, setIsSubstitute] = useState(initialValues?.is_substitute ?? false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -184,7 +184,7 @@ export function PlayerForm({ team, initialValues, onSubmit, mode }: PlayerFormPr
         <div style={{ marginBottom: 28 }}>
           <label style={labelStyle}>Position</label>
           <div style={{ display: 'flex', gap: 8 }}>
-            {(['A', 'D'] as const).map(role => (
+            {(['A', 'D', 'G'] as const).map(role => (
               <button
                 key={role}
                 type="button"
@@ -206,7 +206,7 @@ export function PlayerForm({ team, initialValues, onSubmit, mode }: PlayerFormPr
                   boxShadow: playerRole === role ? `0 2px 10px ${S}44` : 'none',
                 }}
               >
-                {role === 'A' ? 'Attaquant' : 'Défenseur'}
+                {role === 'A' ? 'Attaquant' : role === 'D' ? 'Défenseur' : 'Gardien'}
               </button>
             ))}
           </div>

@@ -94,7 +94,7 @@ export default function RosterPage() {
     setEditingPlayer(prev => prev ? { ...prev, color } : null)
   }
 
-  async function handleRoleChange(role: 'A' | 'D') {
+  async function handleRoleChange(role: 'A' | 'D' | 'G') {
     if (!editingPlayer) return
     await updatePlayerRole(editingPlayer.id, role)
     setEditingPlayer(prev => prev ? { ...prev, player_role: role } : null)
@@ -418,11 +418,11 @@ export default function RosterPage() {
               )}
             </div>
 
-            {/* Toggle A/D */}
+            {/* Toggle A/D/G */}
             <div style={{ marginBottom: 20 }}>
               <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1.5px', color: A, marginBottom: 10 }}>Position</div>
               <div style={{ display: 'flex', gap: 8 }}>
-                {(['A', 'D'] as const).map(role => (
+                {(['A', 'D', 'G'] as const).map(role => (
                   <button
                     key={role}
                     onClick={() => handleRoleChange(role)}
@@ -434,7 +434,7 @@ export default function RosterPage() {
                       boxShadow: editingPlayer.player_role === role ? `0 2px 10px ${S}44` : 'none',
                     }}
                   >
-                    {role === 'A' ? 'Attaquant' : 'Défenseur'}
+                    {role === 'A' ? 'Attaquant' : role === 'D' ? 'Défenseur' : 'Gardien'}
                   </button>
                 ))}
               </div>

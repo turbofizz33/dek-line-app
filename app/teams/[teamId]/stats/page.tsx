@@ -48,7 +48,8 @@ export default function StatsPage() {
         .from('matches')
         .select('*')
         .eq('team_id', teamId)
-        .order('created_at', { ascending: false })
+        .eq('status', 'finished')
+        .order('date', { ascending: false })
         .limit(1)
         .maybeSingle()
 
@@ -63,10 +64,7 @@ export default function StatsPage() {
 
       const events = (evtData ?? []) as MatchEvent[]
       setStats(computeStats(events))
-      setScore({
-        us: events.filter(e => e.type === 'goal').length,
-        them: events.filter(e => e.type === 'opponent_goal').length,
-      })
+      setScore({ us: (matchData as Match).score_us, them: (matchData as Match).score_them })
       setLoading(false)
     }
     load()
@@ -132,7 +130,7 @@ export default function StatsPage() {
           </div>
         ) : (
           <div style={{ color: `${S}66`, padding: '40px 0', textAlign: 'center', fontWeight: 700, fontStyle: 'italic' }}>
-            Aucun match enregistré
+            Aucun match terminé pour le moment.
           </div>
         )}
 

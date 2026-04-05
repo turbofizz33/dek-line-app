@@ -182,9 +182,14 @@ export function useMatch(teamId: string) {
 
   async function endMatch() {
     if (!match) return
+    const finalScore = computeScore(events)
     const supabase = createClient()
-    await supabase.from('matches').update({ status: 'finished' } as never).eq('id', match.id)
-    setMatch(prev => prev ? { ...prev, status: 'finished' } : null)
+    await supabase.from('matches').update({
+      status: 'finished',
+      score_us: finalScore.us,
+      score_them: finalScore.them,
+    } as never).eq('id', match.id)
+    setMatch(prev => prev ? { ...prev, status: 'finished', score_us: finalScore.us, score_them: finalScore.them } : null)
   }
 
   return {
